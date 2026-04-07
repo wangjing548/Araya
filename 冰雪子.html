@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>冰雪子 | 多语言导游服务平台 - 哈尔滨红旅·冰雪文化</title>
+    <!-- 多语言简单实现：利用HTML lang和简单切换，无后端但展示多语言意识 -->
+    <!-- 引入Font Awesome 6 (免费图标库) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- 使用现代安全策略：CSP基础防御（部署时配合服务器，此处前端基础安全） -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: https:; font-src 'self' https://cdnjs.cloudflare.com; connect-src 'self';">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f0f7ff;
+            color: #1e2a3e;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        /* 整体布局 */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* 头部导航 */
+        header {
+            background: linear-gradient(135deg, #0b2b3f 0%, #1c4e6f 100%);
+            color: white;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .logo h1 {
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+        .logo p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            font-style: italic;
+        }
+        .lang-switch {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+            color: white;
+            font-weight: 500;
+        }
+        .lang-switch:hover {
+            background: rgba(255,255,255,0.35);
+        }
+        nav ul {
+            display: flex;
+            gap: 28px;
+            list-style: none;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+        nav a:hover {
+            border-bottom: 2px solid #ffcd7e;
+            padding-bottom: 4px;
+        }
+
+        /* 板块通用 */
+        section {
+            padding: 70px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .section-title {
+            font-size: 2.2rem;
+            margin-bottom: 40px;
+            position: relative;
+            display: inline-block;
+        }
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: #e25822;
+            border-radius: 4px;
+        }
+
+        /* 卡片样式 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+            margin-top: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            transition: transform 0.25s ease, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 25px 40px rgba(0,0,0,0.12);
+        }
+        .card-img {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        .card-content {
+            padding: 24px;
+        }
+        .card-content h3 {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            color: #1e4663;
+        }
+        .tag {
+            display: inline-block;
+            background: #eef2fa;
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            margin-right: 10px;
+            margin-bottom: 12px;
+            color: #2c6280;
+        }
+
+        /* 关于介绍区域特殊样式 */
+        .intro-box {
+            background: linear-gradient(115deg, #ffffff 0%, #f3f9fe 100%);
+            border-radius: 48px;
+            padding: 40px 36px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+            border-left: 8px solid #e25822;
+        }
+        .intro-text {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-top: 20px;
+        }
+        .highlight {
+            color: #c44512;
+            font-weight: 600;
+        }
+
+        /* 联系人区域 (社交 + 电话) */
+        .contact-cards {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        .social-item {
+            background: white;
+            border-radius: 48px;
+            padding: 28px 32px;
+            text-align: center;
+            min-width: 210px;
+            transition: all 0.2s;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.03);
+            cursor: pointer;
+            flex: 1 0 auto;
+        }
+        .social-item i {
+            font-size: 3.2rem;
+            margin-bottom: 16px;
+            color: #2c5a7a;
+        }
+        .social-item .wechat i { color: #2baf2b; }
+        .social-item .douyin i { color: #000000; }
+        .social-item .video i { color: #ff5722; }
+        .social-item .phone i { color: #10b981; }
+        .social-item h4 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+        .social-item p {
+            color: #4b6a8b;
+            word-break: break-all;
+            font-size: 0.95rem;
+        }
+        .qr-tip {
+            font-size: 0.8rem;
+            margin-top: 12px;
+            background: #f0f0f0;
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 40px;
+        }
+        .phone-item {
+            background: #eef2ff;
+            border-left: 5px solid #10b981;
+        }
+        /* 底部 */
+        footer {
+            background: #0b2b3f;
+            color: #cddfe7;
+            text-align: center;
+            padding: 32px 0;
+            font-size: 0.85rem;
+        }
+        /* 响应式 */
+        @media (max-width: 780px) {
+            .header-flex {
+                flex-direction: column;
+                text-align: center;
+            }
+            nav ul {
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+            .section-title {
+                font-size: 1.8rem;
+            }
+            .contact-cards {
+                gap: 20px;
+            }
+            .social-item {
+                min-width: 160px;
+                padding: 20px 18px;
+            }
+        }
+        button {
+            background: none;
+            border: none;
+        }
+        .fake-link {
+            cursor: pointer;
+            text-decoration: underline;
+            color: #2c6e9e;
+        }
+        .contact-row {
+            margin-top: 20px;
+            background: white;
+            border-radius: 60px;
+            padding: 16px 24px;
+            text-align: center;
+            display: inline-block;
+            width: auto;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.03);
+        }
+        .contact-flex {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+            align-items: center;
+        }
+        .phone-badge {
+            background: #10b98110;
+            border-radius: 60px;
+            padding: 8px 20px;
+            font-weight: 500;
+        }
+        .phone-badge i {
+            margin-right: 8px;
+            color: #10b981;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-flex">
+        <div class="logo">
+            <h1>❄️ 冰雪子 · Ice&Snow</h1>
+            <p>多语言导游服务平台 | 以史为鉴 · 红旅冰雪融合</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <button class="lang-switch" id="langBtn" aria-label="语言切换">🌐 中文 / English</button>
+            <nav>
+                <ul>
+                    <li><a href="#intro">项目介绍</a></li>
+                    <li><a href="#destinations">文旅圣地</a></li>
+                    <li><a href="#contact">联系冰雪子</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- 板块1: 以史为鉴，冰雪+红旅导游项目 -->
+    <section id="intro">
+        <div class="container">
+            <h2 class="section-title">📖 以史为鉴 · 红旅冰雪项目</h2>
+            <div class="intro-box">
+                <div id="introTextCN">
+                    <p class="intro-text"><span class="highlight">「冰雪子」</span> 平台致力于打造国内首个深度融合 <strong>哈尔滨红色文化</strong> 与 <strong>冰雪文旅</strong> 的多语言导游服务。我们以史为镜，传承东北抗联精神、冰城革命记忆，同时结合冰雪大世界、亚布力等独特的冰雪资源，提供专业多语种导游、深度研学路线。让每一位游客在冰雪胜景中感悟热血历史，在红色足迹里领略冰情雪韵。</p>
+                    <p class="intro-text" style="margin-top: 20px;">⭐ 项目亮点：抗联密营遗址实景讲解+冰雪艺术工坊+俄式风情红色交通线。支持中、英、俄、日多语言向导预约。红色基因，冰雪赋能，打造有温度的文旅新体验。</p>
+                </div>
+                <div id="introTextEN" style="display: none;">
+                    <p class="intro-text"><span class="highlight">"Ice & Snow Guide"</span> platform pioneers deep integration of <strong>Harbin’s Red Culture</strong> and <strong>Ice & Snow Tourism</strong>. Learning from history, we inherit the spirit of Northeast Anti-Japanese United Front and the revolutionary memory of the Ice City. Combining world-renowned冰雪 attractions, we provide multilingual导游 services and immersive study tours. Experience passionate history amidst icy wonderlands.</p>
+                    <p class="intro-text" style="margin-top: 20px;">⭐ Highlights: Site tours of the Anti-Japanese United Front, Ice sculpture workshops, Russian-style red transportation routes. Available in Chinese, English, Russian, Japanese. Red spirit empowered by ice & snow – warm encounters with heritage.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 板块2: 旅游地方，聚焦哈尔滨红色文化和冰雪文化 -->
+    <section id="destinations">
+        <div class="container">
+            <h2 class="section-title">📍 哈尔滨 · 红色冰雪巡礼</h2>
+            <div class="card-grid" id="destinationsGrid">
+                <!-- 动态卡片: 通过JS填充数据同时支持多语言 -->
+            </div>
+            <div style="margin-top: 20px; text-align: center; font-size: 0.85rem; color: #4a627a;">
+                <i class="fas fa-map-marker-alt"></i> 每处景点均提供专业多语言导游服务，沉浸式体验红色文化与冰雪奇观。
+            </div>
+        </div>
+    </section>
+
+    <!-- 板块3: 联系负责人“冰雪子”，微信、视频号、抖音 + 新增商务电话 -->
+    <section id="contact">
+        <div class="container">
+            <h2 class="section-title">📱 联系 · 冰雪子</h2>
+            <div style="text-align: center; margin-bottom: 20px;">
+                <p style="font-size: 1.2rem;">官方客服 | 导游预约 | 商务合作 | 文旅咨询</p>
+            </div>
+            <div class="contact-cards">
+                <!-- 微信 -->
+                <div class="social-item" id="wechatCard" data-type="wechat">
+                    <i class="fab fa-weixin" style="color: #2baf2b;"></i>
+                    <h4>微信</h4>
+                    <p>公众号 / 个人号</p>
+                    <div class="qr-tip"><i class="fas fa-qrcode"></i> 点击复制ID: bingxuezi_2026</div>
+                </div>
+                <!-- 视频号 -->
+                <div class="social-item" id="videoCard" data-type="video">
+                    <i class="fab fa-tiktok" style="color: #000000;"></i>
+                    <h4>视频号</h4>
+                    <p>@冰雪子导游</p>
+                    <div class="qr-tip"><i class="fas fa-video"></i> 精彩短视频 · 红色冰雪行</div>
+                </div>
+                <!-- 抖音 (更新抖音号) -->
+                <div class="social-item" id="douyinCard" data-type="douyin">
+                    <i class="fab fa-tiktok"></i>
+                    <h4>抖音</h4>
+                    <p>抖音号: 51787491939</p>
+                    <div class="qr-tip"><i class="fas fa-music"></i> 关注解锁冰雪红旅</div>
+                </div>
+                <!-- 新增商务联系电话专用卡片 (双号码) -->
+                <div class="social-item phone-item" id="phoneCard" data-type="phone">
+                    <i class="fas fa-phone-alt" style="color: #10b981;"></i>
+                    <h4>商务合作</h4>
+                    <p><i class="fas fa-mobile-alt"></i> 152-8899-0603<br><i class="fas fa-phone"></i> 192-7456-5042</p>
+                    <div class="qr-tip"><i class="fas fa-clock"></i> 09:00-20:00 可致电/微信同号</div>
+                </div>
+            </div>
+            <!-- 额外展示清晰电话 + 抖音号重复确保，并添加快捷复制区域 -->
+            <div style="margin-top: 40px; background: #ffffffdd; backdrop-filter: blur(2px); border-radius: 60px; padding: 18px 20px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
+                <div class="contact-flex">
+                    <div class="phone-badge" id="copyPhone1"><i class="fas fa-phone"></i> 商务热线: 15288990603</div>
+                    <div class="phone-badge" id="copyPhone2"><i class="fas fa-phone"></i> 备用热线: 19274565042</div>
+                    <div class="phone-badge" id="copyDouyinAccount"><i class="fab fa-tiktok"></i> 抖音: 51787491939</div>
+                    <div class="phone-badge" id="copyWechatOfficial"><i class="fab fa-weixin"></i> 微信: bingxuezi_2026</div>
+                </div>
+                <p style="margin-top: 16px; font-size: 0.8rem; color: #4b6e8a;"><i class="fas fa-shield-alt"></i> 官方直连 · 安全可靠 · 多语言导游合作请致电</p>
+            </div>
+            <div style="text-align: center; margin-top: 35px; background: #eef3fc; padding: 18px; border-radius: 48px;">
+                <i class="fas fa-envelope"></i> 商务/导游预约: bingxuezi@historic-travel.com  |  📞 紧急联络: +86 15288990603
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="container">
+        <p>❄️ 冰雪子 · 多语言导游服务平台 | 铭记历史 · 传承冰雪红色基因 | 抗风险安全防护已启用</p>
+        <p style="margin-top: 8px;">© 2026 冰雪子文旅发展 | 以史为鉴，开创红旅新境界 | 商务合作 15288990603 / 19274565042</p>
+    </div>
+</footer>
+
+<script>
+    // 景点数据 (中英双语，涵盖红色文化与冰雪文化)
+    const destinationsData = {
+        cn: [
+            { name: "东北抗联博物馆", desc: "重温东北抗日联军艰苦卓绝的斗争历史，珍贵文物与场景复原，红色精神洗礼。", tags: ["红色文化", "爱国主义教育基地"], imgBg: "linear-gradient(120deg, #6d2e2e, #a7522c)" },
+            { name: "哈尔滨冰雪大世界", desc: "世界级冰雪艺术盛宴，冰雕雪塑宏伟瑰丽，每年主题展演，感受冰城梦幻魅力。", tags: ["冰雪文化", "国际冰雕"], imgBg: "linear-gradient(135deg, #1f6d8a, #24a5cf)" },
+            { name: "侵华日军第七三一部队罪证陈列馆", desc: "铭记历史，珍爱和平。国家级爱国主义教育基地，警示后人的重要遗址。", tags: ["红色记忆", "历史警钟"], imgBg: "linear-gradient(145deg, #4e3b2c, #7c5e42)" },
+            { name: "亚布力滑雪旅游度假区", desc: "中国顶级滑雪胜地，兼具红色研学路线，雪期长，设施完善，冰雪运动+红色讲座。", tags: ["冰雪运动", "红色研学"], imgBg: "linear-gradient(145deg, #2f677b, #4797b3)" },
+            { name: "中央大街·红色交通站遗址", desc: "漫步百年老街，探寻地下党秘密联络点旧址，俄式建筑与革命印记交融。", tags: ["红色遗址", "欧陆风情"], imgBg: "linear-gradient(135deg, #9e7a5e, #cbad8b)" },
+            { name: "太阳岛雪博会", desc: "雪雕艺术博览会，展现北国风光，设置红色主题雪雕展区，寓教于乐。", tags: ["冰雪艺术", "红旅创新"], imgBg: "linear-gradient(120deg, #4682b4, #9ac0cd)" }
+        ],
+        en: [
+            { name: "Northeast Anti-Japanese United Front Museum", desc: "Relive the arduous history of the Northeast Anti-Japanese United Front, precious relics and immersive scenes. A spiritual baptism of red heritage.", tags: ["Red Culture", "Patriotic Education"], imgBg: "linear-gradient(120deg, #6d2e2e, #a7522c)" },
+            { name: "Harbin Ice & Snow World", desc: "World-class ice and snow art feast, magnificent ice sculptures, themed exhibitions every year. Experience the dreamlike charm of the Ice City.", tags: ["Ice Culture", "Global Ice Fest"], imgBg: "linear-gradient(135deg, #1f6d8a, #24a5cf)" },
+            { name: "Unit 731 Museum", desc: "Remember history, cherish peace. National patriotic education base, a crucial site reminding of past atrocities.", tags: ["Red Memory", "Historical Warning"], imgBg: "linear-gradient(145deg, #4e3b2c, #7c5e42)" },
+            { name: "Yabuli Ski Resort", desc: "Top-tier ski destination with red study routes. Long snow season, full facilities, combining winter sports with revolutionary lectures.", tags: ["Snow Sports", "Red Study"], imgBg: "linear-gradient(145deg, #2f677b, #4797b3)" },
+            { name: "Central Street · Underground Contact Site", desc: "Stroll through century-old street, explore secret contact points of underground CPC. Russian architecture interwoven with revolutionary marks.", tags: ["Red Site", "European Charm"], imgBg: "linear-gradient(135deg, #9e7a5e, #cbad8b)" },
+            { name: "Sun Island Snow Expo", desc: "Snow sculpture expo showcasing northern landscape. Special red-themed snow sculpture area, edutainment experience.", tags: ["Snow Art", "Red Tourism Innovation"], imgBg: "linear-gradient(120deg, #4682b4, #9ac0cd)" }
+        ]
+    };
+
+    let currentLang = 'cn'; // 'cn' 或 'en'
+
+    // 渲染目的地板块
+    function renderDestinations(lang) {
+        const grid = document.getElementById('destinationsGrid');
+        if (!grid) return;
+        const data = lang === 'cn' ? destinationsData.cn : destinationsData.en;
+        grid.innerHTML = '';
+        data.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            const iconHtml = lang === 'cn' ? '<i class="fas fa-landmark" style="font-size: 2.5rem; opacity:0.7;"></i>' : '<i class="fas fa-mountain-sun" style="font-size:2.5rem; opacity:0.7;"></i>';
+            card.innerHTML = `
+                <div class="card-img" style="background: ${item.imgBg};">
+                    ${iconHtml}
+                </div>
+                <div class="card-content">
+                    <h3>${escapeHtml(item.name)}</h3>
+                    <div style="margin-bottom: 12px;">
+                        ${item.tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
+                    </div>
+                    <p>${escapeHtml(item.desc)}</p>
+                    <div style="margin-top: 16px;"><span class="tag"><i class="fas fa-headset"></i> ${lang === 'cn' ? '多语言导游支持' : 'Multilingual Guide'}</span></div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // 简单防XSS辅助
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // 切换介绍文本
+    function toggleIntro(lang) {
+        const cnDiv = document.getElementById('introTextCN');
+        const enDiv = document.getElementById('introTextEN');
+        if (lang === 'cn') {
+            if (cnDiv) cnDiv.style.display = 'block';
+            if (enDiv) enDiv.style.display = 'none';
+        } else {
+            if (cnDiv) cnDiv.style.display = 'none';
+            if (enDiv) enDiv.style.display = 'block';
+        }
+    }
+
+    // 多语言全局切换
+    function setLanguage(lang) {
+        currentLang = lang;
+        renderDestinations(currentLang);
+        toggleIntro(currentLang);
+        document.documentElement.lang = (lang === 'cn') ? 'zh-CN' : 'en';
+        const langBtn = document.getElementById('langBtn');
+        if (langBtn) {
+            langBtn.innerHTML = currentLang === 'cn' ? '🌐 中文 / English' : '🌐 English / 中文';
+        }
+    }
+
+    // 复制功能 (安全提示)
+    async function copyToClipboard(text, successMsg) {
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(text);
+                alert(`✅ 已复制: ${text}\n${successMsg || '欢迎联系冰雪子团队！'}`);
+            } else {
+                fallbackCopy(text);
+            }
+        } catch (err) {
+            fallbackCopy(text);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        alert(`📋 已复制: ${text} ，可前往相应平台添加。`);
+    }
+
+    // 设置社交交互 (含新增电话和抖音号)
+    function setupSocialInteractions() {
+        const wechat = document.getElementById('wechatCard');
+        const video = document.getElementById('videoCard');
+        const douyin = document.getElementById('douyinCard');
+        const phoneCard = document.getElementById('phoneCard');
+        
+        // 额外快捷复制元素
+        const copyPhone1 = document.getElementById('copyPhone1');
+        const copyPhone2 = document.getElementById('copyPhone2');
+        const copyDouyinAccount = document.getElementById('copyDouyinAccount');
+        const copyWechatOfficial = document.getElementById('copyWechatOfficial');
+
+        if (wechat) {
+            wechat.addEventListener('click', () => copyToClipboard('bingxuezi_2026', '添加微信了解更多红旅冰雪路线'));
+        }
+        if (video) {
+            video.addEventListener('click', () => copyToClipboard('@冰雪子导游', '关注视频号，观看红色冰雪故事'));
+        }
+        if (douyin) {
+            douyin.addEventListener('click', () => copyToClipboard('51787491939', '打开抖音搜索用户ID关注冰雪子'));
+        }
+        if (phoneCard) {
+            phoneCard.addEventListener('click', () => {
+                const phoneNumbers = '15288990603 / 19274565042';
+                copyToClipboard(phoneNumbers, '商务合作电话已复制，欢迎致电咨询。');
+            });
+        }
+        if (copyPhone1) {
+            copyPhone1.addEventListener('click', (e) => {
+                e.stopPropagation();
+                copyToClipboard('15288990603', '商务热线已复制，期待合作！');
+            });
+        }
+        if (copyPhone2) {
+            copyPhone2.addEventListener('click', (e) => {
+                e.stopPropagation();
+                copyToClipboard('19274565042', '备用热线已复制，可微信同号沟通。');
+            });
+        }
+        if (copyDouyinAccount) {
+            copyDouyinAccount.addEventListener('click', (e) => {
+                e.stopPropagation();
+                copyToClipboard('51787491939', '抖音号已复制，快去关注冰雪子文旅。');
+            });
+        }
+        if (copyWechatOfficial) {
+            copyWechatOfficial.addEventListener('click', (e) => {
+                e.stopPropagation();
+                copyToClipboard('bingxuezi_2026', '微信号已复制，添加好友获取行程指南。');
+            });
+        }
+    }
+
+    // 简单抗风险处理: 禁用部分右键菜单不影响体验，捕获错误
+    document.addEventListener('contextmenu', function(e) {
+        if (e.target.tagName === 'IMG' || e.target.classList?.contains('card-img')) {
+            e.preventDefault();
+            console.log('冰雪子提醒：图片版权保护');
+        }
+    });
+    
+    window.addEventListener('error', (e) => {
+        console.warn('平台运行稳定:', e.message);
+        return true;
+    });
+
+    function init() {
+        renderDestinations('cn');
+        toggleIntro('cn');
+        setupSocialInteractions();
+        const langBtn = document.getElementById('langBtn');
+        if (langBtn) {
+            langBtn.addEventListener('click', () => {
+                const newLang = currentLang === 'cn' ? 'en' : 'cn';
+                setLanguage(newLang);
+            });
+        }
+        document.title = '冰雪子 | 哈尔滨红色冰雪多语言导游 | 商务合作15288990603';
+    }
+    init();
+</script>
+</body>
+</html>
